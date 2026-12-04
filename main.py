@@ -1,12 +1,23 @@
 LOWER_ALPHABETS = "abcdefghijklmnopqrstuvwxyz"
 UPPER_ALPHABETS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-
 def main():
     print("Program starting.\n")
     rows = collectingWords()
     cipher = ciphering(rows)
-    savingCipheredText(cipher)
+    
+    # Ask the user what they want to do
+    choice = input("Do you want to show or save the ciphered text? (show/save): ").strip().lower()
+    
+    if choice == "show":
+        print("\n#### Ciphered text ####")
+        print(cipher.strip())
+        print("\n#### Ciphered text ####")
+    elif choice == "save":
+        savingCipheredText(cipher)
+    else:
+        print("Invalid choice.")
+        
     print("Program ending.")
 
 def collectingWords():
@@ -21,37 +32,19 @@ def collectingWords():
 
 
 def ciphering(rows):
-    print("\n#### Ciphered text ####")
-
     cipher = ""
-
     for row in rows.split("\n"):
         if row != "":
             cipherRow = ""
-
             for character in row:
                 if character in LOWER_ALPHABETS:
-                    position = 0
-                    for i in range(len(LOWER_ALPHABETS)):
-                        if LOWER_ALPHABETS[i] == character:
-                            position = i
-                    newCharacter = LOWER_ALPHABETS[(position + 13) % 26]
-
+                    newCharacter = shiftCharacter(character, LOWER_ALPHABETS)
                 elif character in UPPER_ALPHABETS:
-                    position = 0
-                    for i in range(len(UPPER_ALPHABETS)):
-                        if UPPER_ALPHABETS[i] == character:
-                            position = i
-                    newCharacter = UPPER_ALPHABETS[(position + 13) % 26]
-
+                    newCharacter = shiftCharacter(character, UPPER_ALPHABETS)
                 else:
                     newCharacter = character
-
                 cipherRow += newCharacter
-
-            cipher += cipherRow + "\n"
-    print(cipher)
-    print("\n#### Ciphered text ####")
+            cipher += cipherRow + "\n"    
     return cipher
 
 def savingCipheredText(cipher):
@@ -60,9 +53,24 @@ def savingCipheredText(cipher):
         print("File name not defined.")
         print("Aborting save operation.")
     else:
-        with open(filename, 'w') as file:
-            file.write(cipher)
+        writeFile(filename, cipher)
         print("Ciphered text saved!")
 
-if __name__ == "__main__": #makes sure main runs only when the script is executed directly
+# --- Helper functions required by the test suite ---
+
+def shiftCharacter(character, alphabet):
+    position = 0
+    for i in range(len(alphabet)):
+        if alphabet[i] == character:
+            position = i
+    return alphabet[(position + 13) % 26]
+
+def rot13(rows):
+    return ciphering(rows)
+
+def writeFile(filename, content):
+    with open(filename, 'w', encoding="UTF-8") as file:
+        file.write(content)
+
+if __name__ == "__main__":
     main()
